@@ -13,8 +13,18 @@ router = APIRouter(
 
 
 @router.get("/", response_model=list[PlayerResponse])
-def read_players(db: Session = Depends(get_db)):
-    return player_service.get_all_players(db)
+def read_players(
+    nickname: str | None = None,
+    country: str | None = None,
+    team: str | None = None,
+    db: Session = Depends(get_db)
+):
+    return player_service.get_all_players(
+        db,
+        nickname=nickname,
+        country=country,
+        team=team
+    )
 
 
 @router.get("/{player_id}", response_model=PlayerResponse)

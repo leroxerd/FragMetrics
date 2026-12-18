@@ -4,8 +4,18 @@ from backend.app.repositories import player_repository
 from backend.app.schemas.player import PlayerCreate
 
 
-def get_all_players(db: Session):
-    return player_repository.get_players(db)
+def get_all_players(
+    db: Session,
+    nickname: str | None = None,
+    country: str | None = None,
+    team: str | None = None
+):
+    return player_repository.get_players(
+        db,
+        nickname=nickname,
+        country=country,
+        team=team
+    )
 
 
 def get_player_by_id(db: Session, player_id: int):

@@ -4,8 +4,24 @@ from backend.app.models.player import Player
 from backend.app.schemas.player import PlayerCreate
 
 
-def get_players(db: Session):
-    return db.query(Player).all()
+def get_players(
+    db: Session,
+    nickname: str | None = None,
+    country: str | None = None,
+    team: str | None = None
+):
+    query = db.query(Player)
+
+    if nickname:
+        query = query.filter(Player.nickname.ilike(f"%{nickname}%"))
+
+    if country:
+        query = query.filter(Player.country.ilike(f"%{country}%"))
+
+    if team:
+        query = query.filter(Player.team.ilike(f"%{team}%"))
+
+    return query.all()
 
 
 def get_player(db: Session, player_id: int):
