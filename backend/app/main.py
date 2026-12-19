@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from backend.app.api.routes.players import router as players_router
 from backend.app.api.routes.teams import router as teams_router
 from backend.app.api.routes.tournaments import router as tournaments_router
+from backend.app.api.routes.matches import router as matches_router
 
 app = FastAPI(
     title="FragMetrics API",
@@ -12,6 +13,7 @@ app = FastAPI(
 app.include_router(players_router)
 app.include_router(teams_router)
 app.include_router(tournaments_router)
+app.include_router(matches_router)
 
 @app.get("/")
 def root():
