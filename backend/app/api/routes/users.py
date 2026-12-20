@@ -1,8 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
+from backend.app.core.security import create_access_token, get_current_user
 from backend.app.db.session import get_db
-from backend.app.schemas.user import UserCreate, UserResponse
+from backend.app.schemas.user import (
+    UserCreate,
+    UserResponse,
+    UserLogin,
+    TokenResponse
+)
 from backend.app.services import user_service
 
 
@@ -10,6 +17,39 @@ router = APIRouter(
     prefix="/users",
     tags=["Users"]
 )
+@router.post("/login", response_model=TokenResponse)
+def login_user(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    user = user_service.authenticate_user(
+        db,
+        username=form_data.username,
+        password=form_data.password
+    )
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    access_token = create_access_token(
+        data={"sub": str(user.id)}
+    )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+
+
+@router.get("/me", response_model=UserResponse)
+def read_current_user(
+    current_user=Depends(get_current_user)
+):
+    return current_user
 
 
 @router.get("/", response_model=list[UserResponse])
