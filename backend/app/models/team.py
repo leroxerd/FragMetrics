@@ -1,6 +1,5 @@
-
 from sqlalchemy import String, Integer, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.session import Base
 
@@ -17,3 +16,5 @@ class Team(Base):
     logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    players = relationship("Player", back_populates="team_info")

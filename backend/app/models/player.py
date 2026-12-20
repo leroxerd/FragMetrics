@@ -1,5 +1,5 @@
-from sqlalchemy import String, Integer, Float
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import String, Integer, Float, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.session import Base
 
@@ -16,6 +16,14 @@ class Player(Base):
     age: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     team: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    team_id: Mapped[int | None] = mapped_column(
+        ForeignKey("teams.id"),
+        nullable=True
+    )
+
+    team_info = relationship("Team", back_populates="players")
+
     photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     rating: Mapped[float] = mapped_column(Float, default=0.0)
