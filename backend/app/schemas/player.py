@@ -7,6 +7,7 @@ class PlayerBase(BaseModel):
     country: str | None = None
     age: int | None = None
     team: str | None = None
+    team_id: int | None = None
     photo_url: str | None = None
     rating: float = 0.0
     kills: int = 0

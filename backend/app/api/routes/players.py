@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -40,17 +41,28 @@ def read_player(player_id: int, db: Session = Depends(get_db)):
     return player
 
 
-@router.post("/", response_model=PlayerResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=PlayerResponse,
+    status_code=status.HTTP_201_CREATED
+)
 def create_player(player_data: PlayerCreate, db: Session = Depends(get_db)):
     player = player_service.register_player(db, player_data)
 
-    if player is None:
+    if player == "team_not_found":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team not found"
+        )
+
+    if player == "nickname_exists":
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Player with this nickname already exists"
         )
 
     return player
+
 
 @router.delete("/{player_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_player(player_id: int, db: Session = Depends(get_db)):
@@ -61,6 +73,7 @@ def delete_player(player_id: int, db: Session = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Player not found"
         )
+
 
 @router.put("/{player_id}", response_model=PlayerResponse)
 def update_player(

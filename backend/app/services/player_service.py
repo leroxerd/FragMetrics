@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
 from backend.app.repositories import player_repository
+from backend.app.models.team import Team
 from backend.app.schemas.player import PlayerCreate
 
 
@@ -23,11 +24,28 @@ def get_player_by_id(db: Session, player_id: int):
 
 
 def register_player(db: Session, player_data: PlayerCreate):
-    return player_repository.create_player(db, player_data)
+    if player_data.team_id is not None:
+        team = db.query(Team).filter(Team.id == player_data.team_id).first()
+
+        if team is None:
+            return "team_not_found"
+
+    player = player_repository.create_player(db, player_data)
+
+    if player is None:
+        return "nickname_exists"
+
+    return player
 
 
 def remove_player(db: Session, player_id: int):
     return player_repository.delete_player(db, player_id)
 
 def update_player_info(db: Session, player_id: int, player_data: PlayerCreate):
+    if player_data.team_id is not None:
+        team = db.query(Team).filter(Team.id == player_data.team_id).first()
+
+        if team is None:
+            return None
+
     return player_repository.update_player(db, player_id, player_data)
