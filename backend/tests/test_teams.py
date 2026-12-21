@@ -52,3 +52,30 @@ def test_create_team_duplicate_name():
     second_response = client.post("/teams/", json=team_data)
     assert second_response.status_code == 409
     assert second_response.json()["detail"] == "Team with this name already exists"
+
+def test_delete_team_with_linked_player():
+    team_data = {
+        "name": f"Delete Test Team {uuid4().hex[:8]}",
+        "tag": "DEL",
+        "country": "Estonia"
+    }
+
+    team_response = client.post("/teams/", json=team_data)
+    assert team_response.status_code == 201
+
+    team_id = team_response.json()["id"]
+
+    player_data = {
+        "nickname": f"delete_test_player_{uuid4().hex[:8]}",
+        "team_id": team_id
+    }
+
+    player_response = client.post("/players/", json=player_data)
+    assert player_response.status_code == 201
+
+    delete_response = client.delete(f"/teams/{team_id}")
+
+    assert delete_response.status_code == 409
+    assert delete_response.json()["detail"] == (
+        "Cannot delete team because it is linked to players or matches"
+    )

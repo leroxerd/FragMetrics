@@ -64,6 +64,12 @@ def update_team(
 def delete_team(team_id: int, db: Session = Depends(get_db)):
     team = team_service.remove_team(db, team_id)
 
+    if team == "team_in_use":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete team because it is linked to players or matches"
+        )
+
     if team is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

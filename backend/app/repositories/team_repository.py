@@ -1,7 +1,10 @@
 from sqlalchemy.orm import Session
-
+from sqlalchemy.exc import IntegrityError
 from backend.app.models.team import Team
 from backend.app.schemas.team import TeamCreate
+from sqlalchemy import or_
+from backend.app.models.player import Player
+from backend.app.models.match import Match
 
 
 def get_teams(db: Session):
@@ -52,7 +55,26 @@ def delete_team(db: Session, team_id: int):
     if team is None:
         return None
 
+    linked_player = db.query(Player).filter(
+        Player.team_id == team_id
+    ).first()
+
+    linked_match = db.query(Match).filter(
+        or_(
+            Match.team1_id == team_id,
+            Match.team2_id == team_id
+        )
+    ).first()
+
+    if linked_player or linked_match:
+        return "team_in_use"
+
     db.delete(team)
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return "team_in_use"
 
     return team
