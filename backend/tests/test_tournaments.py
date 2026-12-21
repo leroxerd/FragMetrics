@@ -1,28 +1,22 @@
+
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 
-from backend.app.main import app
-
-
-client = TestClient(app)
-
-
-def test_get_tournaments():
+def test_get_tournaments(client):
     response = client.get("/tournaments/")
 
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
 
-def test_get_tournament_not_found():
+def test_get_tournament_not_found(client):
     response = client.get("/tournaments/999999")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Tournament not found"
 
 
-def test_create_tournament():
+def test_create_tournament(client):
     tournament_data = {
         "name": f"Test Tournament {uuid4().hex[:8]}",
         "location": "Denmark",
@@ -31,7 +25,7 @@ def test_create_tournament():
         "prize_pool": "$100,000",
         "status": "upcoming",
         "description": "Test CS2 tournament",
-        "image_url": None
+        "image_url": None,
     }
 
     response = client.post("/tournaments/", json=tournament_data)
@@ -40,7 +34,7 @@ def test_create_tournament():
     assert response.json()["name"] == tournament_data["name"]
 
 
-def test_create_tournament_duplicate_name():
+def test_create_tournament_duplicate_name(client):
     tournament_data = {
         "name": f"Duplicate Tournament {uuid4().hex[:8]}",
         "location": "Estonia",
@@ -49,7 +43,7 @@ def test_create_tournament_duplicate_name():
         "prize_pool": "$50,000",
         "status": "upcoming",
         "description": "Duplicate test tournament",
-        "image_url": None
+        "image_url": None,
     }
 
     first_response = client.post("/tournaments/", json=tournament_data)
@@ -57,4 +51,6 @@ def test_create_tournament_duplicate_name():
 
     second_response = client.post("/tournaments/", json=tournament_data)
     assert second_response.status_code == 409
-    assert second_response.json()["detail"] == "Tournament with this name already exists"
+    assert second_response.json()["detail"] == (
+        "Tournament with this name already exists"
+    )
