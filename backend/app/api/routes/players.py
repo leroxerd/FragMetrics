@@ -87,6 +87,12 @@ def update_player(
         player_data
     )
 
+    if player == "team_not_found":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team not found"
+        )
+
     if player is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

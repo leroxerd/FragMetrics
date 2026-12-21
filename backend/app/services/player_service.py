@@ -42,10 +42,15 @@ def remove_player(db: Session, player_id: int):
     return player_repository.delete_player(db, player_id)
 
 def update_player_info(db: Session, player_id: int, player_data: PlayerCreate):
+    player = player_repository.get_player(db, player_id)
+
+    if player is None:
+        return None
+
     if player_data.team_id is not None:
         team = db.query(Team).filter(Team.id == player_data.team_id).first()
 
         if team is None:
-            return None
+            return "team_not_found"
 
     return player_repository.update_player(db, player_id, player_data)
