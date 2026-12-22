@@ -1,6 +1,11 @@
 
 import { useEffect, useState } from 'react'
-import { getPlayers, type Player } from './api/client'
+import {
+  getPlayers,
+  getTeams,
+  type Player,
+  type Team,
+} from './api/client'
 
 const matches = [
   { team1: 'NAVI', team2: 'FaZe', score: '2 : 1', event: 'BLAST Premier', status: 'Finished' },
@@ -10,15 +15,28 @@ const matches = [
 
 function App() {
   const [players, setPlayers] = useState<Player[]>([])
+  const [teams, setTeams] = useState<Team[]>([])
+
   const [loadingPlayers, setLoadingPlayers] = useState(true)
+  const [loadingTeams, setLoadingTeams] = useState(true)
+
   const [playersError, setPlayersError] = useState('')
+  const [teamsError, setTeamsError] = useState('')
 
   useEffect(() => {
     getPlayers()
       .then(setPlayers)
       .catch(() => setPlayersError('Could not load players. Check that the backend is running.'))
       .finally(() => setLoadingPlayers(false))
+
+    getTeams()
+      .then(setTeams)
+      .catch(() => setTeamsError('Could not load teams. Check that the backend is running.'))
+      .finally(() => setLoadingTeams(false))
   }, [])
+
+  const getTeamPlayerCount = (teamId: number) =>
+    players.filter((player) => player.team_id === teamId).length
 
   return (
     <div className="min-h-screen bg-[#0b0d14] text-white flex">
@@ -55,7 +73,7 @@ function App() {
       <main className="min-w-0 flex-1 p-5 md:p-8">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm text-gray-500">December 21, 2026</p>
+            <p className="text-sm text-gray-500">December 22, 2026</p>
             <h2 className="mt-1 text-2xl font-bold">Dashboard</h2>
           </div>
 
@@ -154,7 +172,7 @@ function App() {
                 {!loadingPlayers && !playersError && players.length === 0 && (
                   <tr>
                     <td colSpan={4} className="px-5 py-8 text-center text-gray-500">
-                      No players found. Add players through the API.
+                      No players found.
                     </td>
                   </tr>
                 )}
@@ -164,9 +182,13 @@ function App() {
                     key={player.id}
                     className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]"
                   >
-                    <td className="px-5 py-4 font-semibold">
-                      <span className="mr-3 text-gray-500">{index + 1}</span>
-                      {player.nickname}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/5 text-xs font-semibold text-gray-400">
+                          {index + 1}
+                        </span>
+                        <span className="font-semibold">{player.nickname}</span>
+                      </div>
                     </td>
                     <td className="px-5 py-4 text-gray-400">
                       {player.team ?? '—'}
@@ -182,6 +204,78 @@ function App() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="mt-10">
+          <div className="mb-5">
+            <p className="text-xs font-semibold tracking-widest text-violet-400">
+              TEAM DATABASE
+            </p>
+            <h2 className="mt-1 text-xl font-bold">Teams</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              {teams.length} teams · {players.length} players in database
+            </p>
+          </div>
+
+          {loadingTeams && (
+            <p className="mb-4 text-sm text-gray-400">Loading teams...</p>
+          )}
+
+          {teamsError && (
+            <p className="mb-4 text-sm text-red-400">{teamsError}</p>
+          )}
+
+          {!loadingTeams && !teamsError && teams.length === 0 && (
+            <div className="rounded-xl border border-white/10 bg-[#131722] p-6 text-center text-sm text-gray-500">
+              No teams found. Add teams through the API.
+            </div>
+          )}
+
+          {teams.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {teams.map((team) => (
+                <div
+                  key={team.id}
+                  className="rounded-xl border border-white/10 bg-[#131722] p-5 transition hover:border-violet-500/40 hover:bg-[#171b29]"
+                >
+                  <div className="flex items-center gap-4">
+                    {team.logo_url ? (
+                      <img
+                        src={team.logo_url}
+                        alt={`${team.name} logo`}
+                        className="h-14 w-14 rounded-lg bg-white/5 object-contain p-1"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-violet-600/20 text-lg font-black text-violet-300">
+                        {(team.tag || team.name).slice(0, 3).toUpperCase()}
+                      </div>
+                    )}
+
+                    <div className="min-w-0">
+                      <h3 className="truncate text-lg font-bold">{team.name}</h3>
+                      <p className="mt-1 text-xs text-gray-400">
+                        {team.tag || 'No tag'}
+                        {team.country ? ` · ${team.country}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+                    <span className="text-xs text-gray-500">Roster size</span>
+                    <span className="text-sm font-bold text-violet-300">
+                      {getTeamPlayerCount(team.id)} players
+                    </span>
+                  </div>
+
+                  {team.description && (
+                    <p className="mt-3 text-xs leading-5 text-gray-500">
+                      {team.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <footer className="mt-12 border-t border-white/10 py-6 text-center text-xs text-gray-600">

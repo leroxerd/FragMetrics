@@ -1,3 +1,4 @@
+
 const API_URL = 'http://127.0.0.1:8000'
 
 export interface Player {
@@ -15,6 +16,15 @@ export interface Player {
   assists: number
 }
 
+export interface Team {
+  id: number
+  name: string
+  tag: string | null
+  country: string | null
+  logo_url: string | null
+  description: string | null
+}
+
 export async function apiGet<T>(endpoint: string): Promise<T> {
   const response = await fetch(`${API_URL}${endpoint}`)
 
@@ -27,4 +37,8 @@ export async function apiGet<T>(endpoint: string): Promise<T> {
 
 export async function getPlayers(): Promise<Player[]> {
   return apiGet<Player[]>('/players/')
+}
+
+export async function getTeams(): Promise<Team[]> {
+  return apiGet<Team[]>('/teams/')
 }
