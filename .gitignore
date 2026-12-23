@@ -10,3 +10,8 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local database backups
+*.dump
+fragmetrics_backup.dump
+
