@@ -77,15 +77,16 @@ function App() {
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState(() => localStorage.getItem('fragmetrics_token') || '')
 
-  const loadData = async () => {
-    setLoading(true)
-    setError('')
-    const results = await Promise.allSettled([
+    const fetchData = () =>
+    Promise.allSettled([
       getPlayers(),
       getTeams(),
       getMatches(),
       getTournaments(),
     ])
+
+  const applyData = (results: Awaited<ReturnType<typeof fetchData>>) => {
+    setError('')
 
     if (results[0].status === 'fulfilled') setPlayers(results[0].value)
     if (results[1].status === 'fulfilled') setTeams(results[1].value)
@@ -96,23 +97,46 @@ function App() {
     if (failed.length) {
       setError('Some API sections could not be loaded. Check that the backend and database are running.')
     }
+
     setLoading(false)
   }
 
+  const loadData = async () => {
+    const results = await fetchData()
+    applyData(results)
+  }
+
   useEffect(() => {
-    void loadData()
+    let cancelled = false
+
+    fetchData().then((results) => {
+      if (!cancelled) applyData(results)
+    })
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   useEffect(() => {
-    if (!token) {
-      setUser(null)
-      return
-    }
+    if (!token) return
 
-    getCurrentUser(token).then(setUser).catch(() => {
-      localStorage.removeItem('fragmetrics_token')
-      setToken('')
-    })
+    let cancelled = false
+
+    getCurrentUser(token)
+      .then((currentUser) => {
+        if (!cancelled) setUser(currentUser)
+      })
+      .catch(() => {
+        if (cancelled) return
+        localStorage.removeItem('fragmetrics_token')
+        setToken('')
+        setUser(null)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [token])
 
   const filteredPlayers = useMemo(() => {
@@ -416,7 +440,13 @@ function App() {
         {error && (
           <div className="mb-5 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-200">
             {error}
-            <button onClick={() => void loadData()} className="ml-2 underline">
+            <button
+              onClick={() => {
+                setLoading(true)
+                void loadData()
+              }}
+              className="ml-2 underline"
+            >
               Retry
             </button>
           </div>
