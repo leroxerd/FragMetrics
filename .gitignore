@@ -20,4 +20,8 @@ fragmetrics_backup.dump
 FRAGMETRICS_AUDIT.txt
 FRAGMETRICS_BACKEND_CHECK.txt
 cleanup_db.py
-
+# Local audit files
+audit_report.txt
+check_project.ps1
+FINAL_AUDIT_REPORT.txt
+final_audit.ps1
