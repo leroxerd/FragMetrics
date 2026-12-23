@@ -15,3 +15,9 @@ Thumbs.db
 *.dump
 fragmetrics_backup.dump
 
+
+# Local audit files and database maintenance
+FRAGMETRICS_AUDIT.txt
+FRAGMETRICS_BACKEND_CHECK.txt
+cleanup_db.py
+
