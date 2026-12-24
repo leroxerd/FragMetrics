@@ -25,3 +25,6 @@ audit_report.txt
 check_project.ps1
 FINAL_AUDIT_REPORT.txt
 final_audit.ps1
+bin/
+obj/
+target/
