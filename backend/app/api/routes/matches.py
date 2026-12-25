@@ -1,6 +1,8 @@
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.security import require_admin
 from backend.app.db.session import get_db
 from backend.app.schemas.match import MatchCreate, MatchResponse
 from backend.app.services import match_service
@@ -18,7 +20,10 @@ def read_matches(db: Session = Depends(get_db)):
 
 
 @router.get("/{match_id}", response_model=MatchResponse)
-def read_match(match_id: int, db: Session = Depends(get_db)):
+def read_match(
+    match_id: int,
+    db: Session = Depends(get_db)
+):
     match = match_service.get_match_by_id(db, match_id)
 
     if match is None:
@@ -37,7 +42,8 @@ def read_match(match_id: int, db: Session = Depends(get_db)):
 )
 def create_match(
     match_data: MatchCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
 ):
     return match_service.register_match(db, match_data)
 
@@ -46,10 +52,13 @@ def create_match(
 def update_match(
     match_id: int,
     match_data: MatchCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
 ):
     match = match_service.update_match_info(
-        db, match_id, match_data
+        db,
+        match_id,
+        match_data
     )
 
     if match is None:
@@ -65,7 +74,11 @@ def update_match(
     "/{match_id}",
     status_code=status.HTTP_204_NO_CONTENT
 )
-def delete_match(match_id: int, db: Session = Depends(get_db)):
+def delete_match(
+    match_id: int,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
     match = match_service.remove_match(db, match_id)
 
     if match is None:

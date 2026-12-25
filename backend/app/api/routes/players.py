@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.security import require_admin
 from backend.app.db.session import get_db
 from backend.app.schemas.player import PlayerCreate, PlayerResponse
 from backend.app.services import player_service
@@ -29,7 +30,10 @@ def read_players(
 
 
 @router.get("/{player_id}", response_model=PlayerResponse)
-def read_player(player_id: int, db: Session = Depends(get_db)):
+def read_player(
+    player_id: int,
+    db: Session = Depends(get_db)
+):
     player = player_service.get_player_by_id(db, player_id)
 
     if player is None:
@@ -46,7 +50,11 @@ def read_player(player_id: int, db: Session = Depends(get_db)):
     response_model=PlayerResponse,
     status_code=status.HTTP_201_CREATED
 )
-def create_player(player_data: PlayerCreate, db: Session = Depends(get_db)):
+def create_player(
+    player_data: PlayerCreate,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
     player = player_service.register_player(db, player_data)
 
     if player == "team_not_found":
@@ -64,8 +72,15 @@ def create_player(player_data: PlayerCreate, db: Session = Depends(get_db)):
     return player
 
 
-@router.delete("/{player_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_player(player_id: int, db: Session = Depends(get_db)):
+@router.delete(
+    "/{player_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_player(
+    player_id: int,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
     player = player_service.remove_player(db, player_id)
 
     if player is None:
@@ -79,7 +94,8 @@ def delete_player(player_id: int, db: Session = Depends(get_db)):
 def update_player(
     player_id: int,
     player_data: PlayerCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
 ):
     player = player_service.update_player_info(
         db,

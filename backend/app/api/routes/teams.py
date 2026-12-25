@@ -1,6 +1,8 @@
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.security import require_admin
 from backend.app.db.session import get_db
 from backend.app.schemas.team import TeamCreate, TeamResponse
 from backend.app.services import team_service
@@ -18,7 +20,10 @@ def read_teams(db: Session = Depends(get_db)):
 
 
 @router.get("/{team_id}", response_model=TeamResponse)
-def read_team(team_id: int, db: Session = Depends(get_db)):
+def read_team(
+    team_id: int,
+    db: Session = Depends(get_db)
+):
     team = team_service.get_team_by_id(db, team_id)
 
     if team is None:
@@ -30,8 +35,16 @@ def read_team(team_id: int, db: Session = Depends(get_db)):
     return team
 
 
-@router.post("/", response_model=TeamResponse, status_code=status.HTTP_201_CREATED)
-def create_team(team_data: TeamCreate, db: Session = Depends(get_db)):
+@router.post(
+    "/",
+    response_model=TeamResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def create_team(
+    team_data: TeamCreate,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
     team = team_service.register_team(db, team_data)
 
     if team is None:
@@ -47,7 +60,8 @@ def create_team(team_data: TeamCreate, db: Session = Depends(get_db)):
 def update_team(
     team_id: int,
     team_data: TeamCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
 ):
     team = team_service.update_team_info(db, team_id, team_data)
 
@@ -60,8 +74,15 @@ def update_team(
     return team
 
 
-@router.delete("/{team_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_team(team_id: int, db: Session = Depends(get_db)):
+@router.delete(
+    "/{team_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_team(
+    team_id: int,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
     team = team_service.remove_team(db, team_id)
 
     if team == "team_in_use":

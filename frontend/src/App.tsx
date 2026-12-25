@@ -3,8 +3,9 @@ import {
   getPlayers, getTeams, getMatches, getTournaments, login, register, getCurrentUser,
   type Player, type Team, type Match, type Tournament, type User,
 } from './api/client'
+import AdminPanel from './components/AdminPanel'
 
-type Section = 'Overview' | 'News' | 'Matches' | 'Players' | 'Teams' | 'Tournaments' | 'Rankings'
+type Section = 'Overview' | 'News' | 'Matches' | 'Players' | 'Teams' | 'Tournaments' | 'Rankings' | 'Admin'
 
 const sections: Section[] = ['Overview', 'News', 'Matches', 'Players', 'Teams', 'Tournaments', 'Rankings']
 
@@ -292,6 +293,18 @@ function App() {
               <span className="ml-3">{item}</span>
             </button>
           ))}
+          {user?.is_admin && (
+            <button
+              onClick={() => go('Admin')}
+              className={`w-full rounded-lg px-4 py-3 text-left text-sm transition ${
+                section === 'Admin'
+                  ? 'border border-violet-500/20 bg-violet-600/20 text-violet-300'
+                  : 'text-gray-400 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              ⚙<span className="ml-3">Admin panel</span>
+            </button>
+          )}
         </nav>
 
         <div className="mt-auto rounded-xl border border-white/10 bg-[#171b29] p-4">
@@ -406,6 +419,7 @@ function App() {
                   localStorage.removeItem('fragmetrics_token')
                   setToken('')
                   setUser(null)
+                  go('Overview')
                 }}
                 className="rounded-lg border border-white/10 px-4 py-2.5 text-sm"
               >
@@ -435,6 +449,16 @@ function App() {
               {s}
             </button>
           ))}
+          {user?.is_admin && (
+            <button
+              onClick={() => go('Admin')}
+              className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs ${
+                section === 'Admin' ? 'bg-violet-600 text-white' : 'bg-white/5 text-gray-400'
+              }`}
+            >
+              Admin
+            </button>
+          )}
         </div>
 
         {error && (
@@ -939,6 +963,10 @@ function App() {
               />
             )}
           </section>
+
+        /* ADMIN */
+        ) : section === 'Admin' && user?.is_admin && token ? (
+          <AdminPanel token={token} onDataChanged={() => void loadData()} />
 
         /* RANKINGS */
         ) : (

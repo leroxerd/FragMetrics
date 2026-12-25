@@ -1,6 +1,8 @@
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.security import require_admin
 from backend.app.db.session import get_db
 from backend.app.schemas.tournament import TournamentCreate, TournamentResponse
 from backend.app.services import tournament_service
@@ -18,7 +20,10 @@ def read_tournaments(db: Session = Depends(get_db)):
 
 
 @router.get("/{tournament_id}", response_model=TournamentResponse)
-def read_tournament(tournament_id: int, db: Session = Depends(get_db)):
+def read_tournament(
+    tournament_id: int,
+    db: Session = Depends(get_db)
+):
     tournament = tournament_service.get_tournament_by_id(db, tournament_id)
 
     if tournament is None:
@@ -37,7 +42,8 @@ def read_tournament(tournament_id: int, db: Session = Depends(get_db)):
 )
 def create_tournament(
     tournament_data: TournamentCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
 ):
     tournament = tournament_service.register_tournament(db, tournament_data)
 
@@ -54,10 +60,13 @@ def create_tournament(
 def update_tournament(
     tournament_id: int,
     tournament_data: TournamentCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
 ):
     tournament = tournament_service.update_tournament_info(
-        db, tournament_id, tournament_data
+        db,
+        tournament_id,
+        tournament_data
     )
 
     if tournament is None:
@@ -73,7 +82,11 @@ def update_tournament(
     "/{tournament_id}",
     status_code=status.HTTP_204_NO_CONTENT
 )
-def delete_tournament(tournament_id: int, db: Session = Depends(get_db)):
+def delete_tournament(
+    tournament_id: int,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
     tournament = tournament_service.remove_tournament(db, tournament_id)
 
     if tournament is None:
